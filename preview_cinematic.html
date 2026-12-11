@@ -174,6 +174,9 @@ h1.name .grad{background:var(--grad);-webkit-background-clip:text;background-cli
 .log-btn:hover{color:#fff;text-decoration:underline}
 .gh-link{font-family:'Space Mono',monospace;font-size:.78rem;color:var(--muted);padding:10px 2px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
 .gh-link:hover{color:var(--cyan)}
+.live-btn{display:inline-flex;align-items:center;gap:6px;background:var(--grad);color:#fff;font-family:'Space Mono',monospace;font-size:.78rem;font-weight:700;padding:10px 16px;min-height:44px;border-radius:10px;border:1px solid transparent;transition:filter .2s,transform .15s}
+.live-btn:hover{filter:brightness(1.13)}
+.live-btn:active{transform:scale(.97)}
 /* ---------- SKILLS ---------- */
 .skills-wrap{display:grid;grid-template-columns:1fr 340px;gap:22px;align-items:start}
 @media(max-width:900px){.skills-wrap{grid-template-columns:1fr}}
@@ -274,7 +277,7 @@ footer .eye-mini{font-size:1.3rem;display:block;margin-bottom:10px}
         <button class="btn btn-ghost" id="dlBtn" type="button">↓ Download Profile</button>
       </div>
       <div class="hero-stats">
-        <span class="chip"><b>8</b> projects built</span>
+        <span class="chip"><b>11</b> projects built</span>
         <span class="chip"><b>4</b> domains — web · AI · hardware · Linux</span>
         <span class="chip"><b>ESP32-S3</b> robot on the bench</span>
       </div>
@@ -307,7 +310,7 @@ footer .eye-mini{font-size:1.3rem;display:block;margin-bottom:10px}
       </div>
       <div class="counters">
         <div class="counter"><div class="num" data-count="11">11</div><div class="lbl">Grade · Commerce</div></div>
-        <div class="counter"><div class="num" data-count="8">8</div><div class="lbl">Projects Built</div></div>
+        <div class="counter"><div class="num" data-count="11">11</div><div class="lbl">Projects Built</div></div>
         <div class="counter"><div class="num" data-count="4">4</div><div class="lbl">Domains Explored</div></div>
         <div class="counter"><div class="num"><em>∞</em></div><div class="lbl">Curiosity</div></div>
       </div>
@@ -416,14 +419,26 @@ var PROJECTS=[
   built:['ESP32-S3-DevKitC-1 running custom firmware that hosts a Wi-Fi access point ("eshu-adv") with a web controller at 192.168.4.1 — no router or internet needed.','Dual BTS7960 H-bridge drivers: left motor on GPIO 4/5/6/7, right motor on GPIO 15/16/17/18.','V2.0 firmware upgrade: 10-bit PWM, ECO / SPORT / BEAST drive profiles, 50 ms joystick heartbeat and an 80 ms reversal dead-time to protect the drivers.','Safety watchdog: if the control link drops, the motors stop automatically.'],
   learned:['Real embedded debugging — PWM resolution, dead-time and watchdog timing all matter on real hardware.','Why you never run untested motors at 100%: stall current and battery limits have to be verified first.','Firmware compiles clean on both Arduino-ESP32 core 3.3.0 and 2.0.17.'],
   status:'V2.0 firmware complete · bench testing next',github:true},
+ {id:'webstudio',name:'Daksh Web Studio',icon:'studio',badge:'new',badgeText:'New · 10 Dec 2026',desc:'My first earning project — a studio site to sell websites to local shops and firms in India, with ready templates, clear packages and a working enquiry flow.',tech:['Full-Stack Web','6 Templates','Price Calculator','Hindi · English · Hinglish · Marathi'],
+  built:['6 ready templates customers can preview and pick — Restaurant, Coaching, Clinic, Salon, Shop and Gym — tapping a template pre-selects it in the enquiry form.','3 clear packages — Starter ₹4,999, Business ₹9,999 and Premium ₹19,999 — with a live price calculator so visitors can estimate cost by pages and features, and prices editable live from My Studio.','Working enquiry form with validation, plus a My Studio inbox to track leads as New, Contacted, Won or Lost.','Copy-ready WhatsApp pitch messages in English and Hinglish, and a practical where-to-find-customers list — Google Maps, JustDial, IndiaMART, Fiverr, Upwork and Gumroad.','Language switcher in Hindi, English, Hinglish and Marathi — the chosen language is saved for the next visit.'],
+  learned:['Building to sell is different from building to show — clear pricing, ready demos and a one-tap enquiry matter more than extra features.','Local businesses need trust fast: real templates, transparent ₹ pricing and a WhatsApp-ready pitch in their own language.','Designing a full sales flow in one site: discover → calculate → enquire → track the lead.'],
+  status:'First earning project · 10 Dec 2026 · Live',live:'https://daksh-web-studio-public-dakshbisht22792-8018s-projects.vercel.app/',github:true},
  {id:'sevasetu',name:'SevaSetu — Civic Complaint Tracker',icon:'seva',badge:'new',badgeText:'New · 10 Dec 2026',desc:'Full-stack civic complaint tracker — citizens file complaints for potholes, garbage, streetlights, water and drainage, get a tracking ID, and follow the status from Submitted to Resolved.',tech:['Full-Stack Web','Tracking IDs','Officer Dashboard','Hindi · English · Hinglish · Marathi'],
   built:['Citizens file civic complaints across five categories — Pothole / Road, Garbage, Streetlight, Water Supply and Drainage — and instantly receive a tracking ID.','Live status tracking follows every complaint through Submitted → In Progress → Resolved.','PIN-protected officer dashboard with filters and stats for managing and resolving complaints.','Security built in: input validation, XSS and SQL-injection protection, rate limiting, and masked mobile numbers.','Language preference in Hindi, English, Hinglish and Marathi — the choice is saved for the next visit.'],
   learned:['Designing a real citizen-to-officer workflow: filing, tracking and resolution as one connected system.','Why civic tools need privacy by default — masked contact numbers and protected officer access.','Building a full-stack app that works in four languages from day one.'],
-  status:'Day 1 · Daily Projects — 10 Dec 2026 · Full-stack web app',github:true},
+  status:'Day 1 · Daily Projects — 10 Dec 2026 · Full-stack web app',live:'https://sevasetu-public-dakshbisht22792-8018s-projects.vercel.app/',github:true},
  {id:'yojana',name:'Sarkari Yojana Finder',icon:'yojana',badge:'new',badgeText:'New · 10 Dec 2026',desc:'Full-stack eligibility finder — a 7-question checker that matches you to 20 real government schemes, from PM-KISAN and Ayushman Bharat to NSP scholarships and PM Mudra.',tech:['Full-Stack Web','Eligibility Checker','20 Govt Schemes','Hindi · English · Hinglish · Marathi'],
   built:['A 7-question eligibility checker that matches users to 20 real government schemes — PM-KISAN, Ayushman Bharat PM-JAY, PM Awas Yojana, NSP scholarships, Sukanya Samriddhi, PM Mudra and more.','Search and filters to browse schemes, with saved favourites and deadline reminders so nothing is missed.','Only verified official portal links — every scheme points to its real government portal.','Security built in: validated and sanitised inputs, XSS and SQL-injection protection, rate limiting, per-session data isolation, and no Aadhaar or bank data collected.','Language preference in Hindi, English, Hinglish and Marathi — the choice is saved for the next visit.'],
   learned:['Turning complex scheme rules into seven simple questions anyone can answer.','Why trust matters in gov-tech: verified official links only, and collecting the minimum personal data possible.','Matching logic, favourites and reminders in a full-stack app with proper session isolation.'],
-  status:'Day 1 · Daily Projects — 10 Dec 2026 · Full-stack web app',github:true},
+  status:'Day 1 · Daily Projects — 10 Dec 2026 · Full-stack web app',live:'https://sarkari-yojana-finder-public-dakshbisht22792-8018s-projects.vercel.app/',github:true},
+ {id:'arogya',name:'Arogya OPD — Hospital Appointment Booking',icon:'opd',badge:'new',badgeText:'New · 11 Dec 2026',desc:'Full-stack hospital OPD booking — book appointments with token numbers, search, cancel and reschedule, with a PIN-protected reception desk for check-in to completion.',tech:['Full-Stack Web','Token Booking','Reception Desk','Hindi · English · Hinglish · Marathi'],
+  built:['Book hospital OPD appointments and instantly get a token number for your visit.','Search your appointments and easily cancel or reschedule them when plans change.','PIN-protected reception desk (PIN 1234) to check patients in and move appointments through to completed.','Security built in: input validation and sanitisation, XSS protection and rate limiting.','Language preference in Hindi, English, Hinglish and Marathi — the choice is saved for the next visit.'],
+  learned:['Designing a real hospital flow: booking, token queue, reception check-in and completion as one connected system.','Why healthcare tools need protected staff access and careful handling of patient details.','Building a full-stack app that works in four languages from day one.'],
+  status:'Day 2 · Daily Projects — 11 Dec 2026 · Full-stack web app',live:'https://arogya-opd-public-dakshbisht22792-8018s-projects.vercel.app/',github:true},
+ {id:'bussathi',name:'BusSathi — Local Bus Timing & Fare Finder',icon:'bus',badge:'new',badgeText:'New · 11 Dec 2026',desc:'Full-stack local bus finder — search routes like Kharghar to Vashi, see timetables and next-bus times, calculate fares and monthly passes, and save favourite routes.',tech:['Full-Stack Web','Route Search','Fare Calculator','Hindi · English · Hinglish · Marathi'],
+  built:['Search local bus routes — for example Kharghar to Vashi — with full timetable and next-bus times.','Fare calculator with monthly pass calculation so regular travellers can plan costs.','Save favourite routes for one-tap access on daily commutes.','PIN-protected admin for alerts and route status updates.','Security built in: input validation and sanitisation, XSS protection and rate limiting.','Language preference in Hindi, English, Hinglish and Marathi — the choice is saved for the next visit.'],
+  learned:['Turning messy local transport info into a simple search: route, next bus, fare — answered in seconds.','Designing for daily commuters: favourites, pass maths and live route status matter more than extra screens.','Building a full-stack app that works in four languages from day one.'],
+  status:'Day 2 · Daily Projects — 11 Dec 2026 · Full-stack web app',live:'https://bussathi-public-dakshbisht22792-8018s-projects.vercel.app/',github:true},
  {id:'cafe',name:'Cafe Finder',icon:'cafe',badge:'lab',badgeText:'In the lab',desc:'Real-time cafe discovery web app pulling live location data from Google Maps.',tech:['JavaScript','Maps API','HTML / CSS'],
   built:['A web app that finds cafes near you using live location data from Google Maps.','Search and discovery flow designed for quick, on-the-go decisions.'],
   learned:['Working with live map / location data in the browser.','Designing a small tool around one clear job: find a good cafe, fast.'],
@@ -463,7 +478,10 @@ var ICONS={
  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg>',
  spark:'<svg viewBox="0 0 24 24" fill="none" stroke="#d946ef" stroke-width="1.7"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>',
  seva:'<svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.7"><path d="M3 21h18M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7M2 11l10-7 10 7z"/><circle cx="12" cy="8" r="1.2" fill="#d946ef"/></svg>',
- yojana:'<svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/><path d="M8.5 10.5l1.4 1.4 2.6-2.8" stroke="#d946ef"/></svg>'
+ yojana:'<svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/><path d="M8.5 10.5l1.4 1.4 2.6-2.8" stroke="#d946ef"/></svg>',
+ studio:'<svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.7"><path d="M3 9l1.6-5h14.8L21 9M3 9h18M4 9v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M9 21v-6h6v6" stroke="#d946ef"/><circle cx="12" cy="12" r=".8" fill="#d946ef"/></svg>',
+ opd:'<svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.7"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v6M9 10h6" stroke="#d946ef"/><path d="M8 17h8M8 14h2"/></svg>',
+ bus:'<svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.7"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 10h18M7 21a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 21a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/><circle cx="7.5" cy="13.5" r=".8" fill="#d946ef"/><circle cx="16.5" cy="13.5" r=".8" fill="#d946ef"/></svg>'
 };
 /* ================= PROJECTS RENDER ================= */
 var grid=document.getElementById('projGrid');
@@ -472,7 +490,7 @@ PROJECTS.forEach(function(p){
   card.innerHTML='<div class="proj-top"><span class="proj-ico">'+ICONS[p.icon]+'</span><span class="badge '+p.badge+'">'+p.badgeText+'</span></div>'
    +'<h3>'+p.name+'</h3><p>'+p.desc+'</p>'
    +'<div class="proj-meta">'+p.tech.map(function(t){return '<span>'+t+'</span>';}).join('')+'</div>'
-   +'<div class="proj-actions"><button class="log-btn" type="button" data-log="'+p.id+'">View Build Log ↗</button>'
+   +'<div class="proj-actions">'+(p.live?'<a class="live-btn" href="'+p.live+'" target="_blank" rel="noopener">View Live Site ↗</a>':'')+'<button class="log-btn" type="button" data-log="'+p.id+'">View Build Log ↗</button>'
    +(p.github?'<a class="gh-link" href="https://github.com/db22792" target="_blank" rel="noopener">GitHub ↗</a>':'')+'</div>';
   grid.appendChild(card);
 });
@@ -487,7 +505,7 @@ function openLog(id){
    +'<h5>What I built</h5><ul>'+p.built.map(function(b){return '<li>'+b+'</li>';}).join('')+'</ul>'
    +'<h5>What I learned</h5><ul>'+p.learned.map(function(b){return '<li>'+b+'</li>';}).join('')+'</ul>'
    +'<h5>Stack</h5><p>'+p.tech.join(' · ')+'</p>'
-   +(p.github?'<div class="modal-links"><a class="btn btn-ghost" href="https://github.com/db22792" target="_blank" rel="noopener">View on GitHub ↗</a></div>':'')
+   +((p.live||p.github)?'<div class="modal-links">'+(p.live?'<a class="btn btn-primary" href="'+p.live+'" target="_blank" rel="noopener">View Live Site ↗</a>':'')+(p.github?'<a class="btn btn-ghost" href="https://github.com/db22792" target="_blank" rel="noopener">View on GitHub ↗</a>':'')+'</div>':'')
    +'</div>';
   document.getElementById('modalTitle').textContent=p.name;
   document.getElementById('modalStatus').textContent='STATUS · '+p.status.toUpperCase();
@@ -578,7 +596,7 @@ var toastEl=document.getElementById('toast'),toastT=null;
 function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('show');},3200);}
 /* ================= PROFILE DOWNLOAD ================= */
 document.getElementById('dlBtn').addEventListener('click',function(){
-  var txt=['DAKSH BISHT — DIGITAL ALCHEMIST','Class 11 · Commerce · Builder of Things','','ABOUT','Curious student coder, web developer, AI explorer and hardware builder. I turn ideas into real projects across web, AI, Raspberry Pi, ESP32 and Linux.','','PROJECTS','• ROBOBEAST — ESP32-S3 Wi-Fi robot, dual BTS7960 drivers, custom V2.0 firmware (ECO/SPORT/BEAST profiles, watchdog safety)','• SevaSetu — Civic Complaint Tracker — full-stack app to file and track civic complaints with a PIN-protected officer dashboard (10 Dec 2026)','• Sarkari Yojana Finder — full-stack 7-question eligibility checker for 20 real government schemes with verified official links (10 Dec 2026)','• Cafe Finder — real-time cafe discovery web app using Google Maps data (JavaScript)','• Pocket Rave — microcontroller + OLED hardware gadget (C++ / Arduino)','• Keyframe Animation — pure CSS @keyframes animation experiment','• This Website — hand-built portfolio (HTML / CSS / JS)','','SKILLS','HTML · CSS · JavaScript · AI Exploration · Linux · Raspberry Pi / ESP32 / Arduino · Game Dev','','CONTACT','Email: dakshbisht22792@gmail.com','Phone: +91 93266 60431 / +91 85529 16504','GitHub: https://github.com/db22792','Instagram: https://www.instagram.com/bishtis.here'].join('\n');
+  var txt=['DAKSH BISHT — DIGITAL ALCHEMIST','Class 11 · Commerce · Builder of Things','','ABOUT','Curious student coder, web developer, AI explorer and hardware builder. I turn ideas into real projects across web, AI, Raspberry Pi, ESP32 and Linux.','','PROJECTS','• ROBOBEAST — ESP32-S3 Wi-Fi robot, dual BTS7960 drivers, custom V2.0 firmware (ECO/SPORT/BEAST profiles, watchdog safety)','• SevaSetu — Civic Complaint Tracker — full-stack app to file and track civic complaints with a PIN-protected officer dashboard (10 Dec 2026)','• Sarkari Yojana Finder — full-stack 7-question eligibility checker for 20 real government schemes with verified official links (10 Dec 2026)','• Arogya OPD — Hospital Appointment Booking — full-stack OPD booking with token numbers, search, cancel/reschedule and PIN-protected reception desk (11 Dec 2026) — https://arogya-opd-public-dakshbisht22792-8018s-projects.vercel.app/','• BusSathi — Local Bus Timing & Fare Finder — full-stack bus route search, timetable, next-bus, fare calculator and monthly pass (11 Dec 2026) — https://bussathi-public-dakshbisht22792-8018s-projects.vercel.app/','• Cafe Finder — real-time cafe discovery web app using Google Maps data (JavaScript)','• Pocket Rave — microcontroller + OLED hardware gadget (C++ / Arduino)','• Keyframe Animation — pure CSS @keyframes animation experiment','• This Website — hand-built portfolio (HTML / CSS / JS)','','SKILLS','HTML · CSS · JavaScript · AI Exploration · Linux · Raspberry Pi / ESP32 / Arduino · Game Dev','','CONTACT','Email: dakshbisht22792@gmail.com','Phone: +91 93266 60431 / +91 85529 16504','GitHub: https://github.com/db22792','Instagram: https://www.instagram.com/bishtis.here'].join('\n');
   var blob=new Blob([txt],{type:'text/plain'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Daksh-Bisht-Profile.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
   toast('Profile downloaded ✦');
 });
