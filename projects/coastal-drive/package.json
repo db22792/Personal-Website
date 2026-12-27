@@ -1,0 +1,16 @@
+{
+  "name": "coastal-drive",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Coastal Drive \u2014 Full-Stack 3D Coastal Mountain Racing Game with 11 Live Stackable Graphics Upgrades",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix client && npm install --prefix server",
+    "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client && npm run build --prefix server",
+    "start": "npm run start --prefix server",
+    "seed": "npm run seed --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
