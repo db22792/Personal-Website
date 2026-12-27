@@ -143,8 +143,14 @@ export function createCoastalOcean(waterLevel = -10): CoastalOcean {
           float shoreWave = sin(distFromCenter * 0.28 - uTime * 2.4 + vnoise(vWorldPos.xz * 0.06) * 4.5);
           float shoreMask = smoothstep(260.0, 145.0, distFromCenter) * smoothstep(75.0, 130.0, distFromCenter);
           float foamNoise = vnoise(vWorldPos.xz * 0.35 + vec2(uTime * 0.3, -uTime * 0.2));
-          float foam = smoothstep(0.45, 0.85, shoreWave * 0.5 + 0.5 + foamNoise * 0.28) * shoreMask;
-          float crestFoam = smoothstep(0.82, 0.98, vWaveCrest + foamNoise * 0.15) * 0.22;
+          // Second counter-scrolling octave at incommensurate scale/angle:
+          // breaks visible tiling in the foam bands.
+          vec2 foamUv2 = mat2(0.8, -0.6, 0.6, 0.8) * vWorldPos.xz * 0.83
+            + vec2(-uTime * 0.53, -uTime * 0.31);
+          float foamNoise2 = vnoise(foamUv2);
+          float foamDetail = foamNoise * 0.62 + foamNoise2 * 0.38;
+          float foam = smoothstep(0.45, 0.85, shoreWave * 0.5 + 0.5 + foamDetail * 0.34) * shoreMask;
+          float crestFoam = smoothstep(0.82, 0.98, vWaveCrest + foamDetail * 0.18) * 0.22;
           col = mix(col, vec3(0.96, 0.97, 0.98), clamp(foam * 0.78 + crestFoam, 0.0, 0.9));
         } else {
           // Baseline flat stylized water with subtle horizon blend

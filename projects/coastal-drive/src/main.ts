@@ -254,7 +254,7 @@ async function bootstrap(): Promise<void> {
   // 3 = Potato-saver. All 11 upgrades stay ON at every tier — only render
   // scale / effect resolution / shadow size / cube rate scale down.
   const AUTO_TIERS: QualityParams[] = [
-    { dpr: Math.min(deviceDpr(), dprCap), postScale: 1, cubeEvery: 6, cubeSize: 256, farShadow: true, nearShadow: 2048, godraySteps: 14, blurTaps: 3 },
+    { dpr: Math.min(deviceDpr(), dprCap), postScale: 1, cubeEvery: 6, cubeSize: 256, farShadow: true, nearShadow: 2048, godraySteps: 14, blurTaps: 6 },
     { dpr: Math.min(deviceDpr(), isMobileLike ? 1.1 : 1.25), postScale: 0.85, cubeEvery: 10, cubeSize: 192, farShadow: false, nearShadow: 1024, godraySteps: 10, blurTaps: 2 },
     { dpr: 0.85, postScale: 0.7, cubeEvery: 16, cubeSize: 128, farShadow: false, nearShadow: 1024, godraySteps: 7, blurTaps: 1 },
     { dpr: 0.65, postScale: 0.55, cubeEvery: 0, cubeSize: 128, farShadow: false, nearShadow: 512, godraySteps: 5, blurTaps: 1 },
@@ -316,7 +316,7 @@ async function bootstrap(): Promise<void> {
     } else if (tier === 'high') {
       applyQualityParams(AUTO_TIERS[0]);
     } else {
-      applyQualityParams({ dpr: Math.min(deviceDpr(), 2.0), postScale: 1, cubeEvery: 4, cubeSize: 512, farShadow: true, nearShadow: 2048, godraySteps: 14, blurTaps: 3 });
+      applyQualityParams({ dpr: Math.min(deviceDpr(), 2.0), postScale: 1, cubeEvery: 4, cubeSize: 512, farShadow: true, nearShadow: 2048, godraySteps: 14, blurTaps: 8 });
     }
   };
 

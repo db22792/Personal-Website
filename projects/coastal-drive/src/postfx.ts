@@ -69,6 +69,18 @@ const SHOWCASE_SHADER = {
 
     varying vec2 vUv;
 
+    // Narkowicz ACES filmic approximation: monotonic, so HDR yellows /
+    // sodium orange / brake red roll off to white instead of wrapping
+    // channels and flipping green/cyan (the old glow "eye" artifacts).
+    vec3 aces(vec3 x) {
+      return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+    }
+    float hash12(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
     void main() {
       // Live Before/After Split-Screen Comparison: left = Baseline, right = Active Upgraded
       if (uSplitEnabled > 0.5 && vUv.x < uSplitPos) {
@@ -95,16 +107,21 @@ const SHOWCASE_SHADER = {
 
       vec3 col = texture2D(tDiffuse, uv).rgb;
 
-      // Upgrade #11: Per-Object/Camera Velocity Motion Blur (radial speed-streaking at edges)
+      // Upgrade #11: velocity motion blur. Tap count is tier-gated:
+      // 1-3 taps Low/Auto-low, 6 High, 8 jittered taps Ultra only.
       if (uMotionBlur > 0.5 && uSpeed > 0.18) {
         vec2 toEdge = uv - vec2(0.5, 0.48);
         float edgeWeight = smoothstep(0.16, 0.68, length(toEdge));
         vec2 blurDir = toEdge * (0.018 * uSpeed * edgeWeight);
+        float jitter = hash12(vUv * vec2(1920.0, 1080.0) + fract(uTime)) - 0.5;
         vec3 acc = col;
         float taps = 1.0;
-        if (uBlurTaps > 0.5) { acc += texture2D(tDiffuse, clamp(uv - blurDir * 0.5, 0.001, 0.999)).rgb; taps += 1.0; }
-        if (uBlurTaps > 1.5) { acc += texture2D(tDiffuse, clamp(uv - blurDir * 1.0, 0.001, 0.999)).rgb; taps += 1.0; }
-        if (uBlurTaps > 2.5) { acc += texture2D(tDiffuse, clamp(uv - blurDir * 0.25, 0.001, 0.999)).rgb; taps += 1.0; }
+        for (int i = 1; i <= 8; i++) {
+          if (float(i) > uBlurTaps) break;
+          float t = (float(i) + jitter * 0.7) / max(uBlurTaps, 1.0);
+          acc += texture2D(tDiffuse, clamp(uv - blurDir * t, 0.001, 0.999)).rgb;
+          taps += 1.0;
+        }
         col = acc / taps;
       }
 
@@ -131,11 +148,9 @@ const SHOWCASE_SHADER = {
         col += vec3(0.95, 0.72, 0.42) * flareBand * 0.045 * uSunVisible;
       }
 
-      // Clamp HDR bloom overshoot before grading: the S-curve below is only
-      // monotonic on [0,1]; unclamped bright yellow/orange (lane paint,
-      // sodium lamps, brake bar) wrapped its red channel down and flipped
-      // green/cyan — the old glow "eye" artifacts.
-      col = clamp(col, 0.0, 1.0);
+      // Proper ACES filmic roll-off (replaces hard clamp + non-monotonic
+      // S-curve). Sun disc / chrome highlights stay bright, colours never wrap.
+      col = aces(col * 1.22);
 
       // Upgrade #11: Warm-Shadow / Teal-Ocean Split-Toning + Soft Cinematic Vignette
       if (uMotionBlur > 0.5) {
@@ -144,8 +159,6 @@ const SHOWCASE_SHADER = {
         vec3 shadowTint = vec3(0.92, 1.02, 1.08);
         vec3 hiTint = vec3(1.07, 1.01, 0.93);
         col *= mix(shadowTint, hiTint, smoothstep(0.18, 0.78, lum));
-        // Gentle S-curve contrast
-        col = mix(col, col * col * (3.0 - 2.0 * col), 0.14);
         // Soft cinematic vignette
         float vig = 1.0 - smoothstep(0.48, 1.12, length((vUv - 0.5) * vec2(1.35, 1.05)));
         col *= mix(0.76, 1.0, vig);

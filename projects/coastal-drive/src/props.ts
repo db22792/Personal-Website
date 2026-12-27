@@ -142,6 +142,22 @@ export function createCoastalProps(
       );
   };
 
+  // FBM vertex displacement for rocks/shrubs (deterministic value noise)
+  const fbmDisplace = (geo: THREE.BufferGeometry, amp: number, freq: number) => {
+    const pos = geo.attributes.position;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      const n = Math.sin(v.x * freq * 2.1 + v.y * freq * 1.3) * 0.5
+        + Math.sin(v.y * freq * 3.7 + v.z * freq * 2.9) * 0.3
+        + Math.sin(v.z * freq * 5.3 + v.x * freq * 4.1) * 0.2;
+      v.multiplyScalar(1 + n * amp);
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  };
+
   const trunkMat = new THREE.MeshStandardMaterial({
     color: 0x5c3e2b,
     roughness: 0.92,
@@ -159,15 +175,18 @@ export function createCoastalProps(
   trunkGeo.computeVertexNormals();
   trunkGeo.translate(0, 3.0, 0);
 
-  // Organic tilted pine needle tier cone
-  const tierGeo = new THREE.ConeGeometry(2.3, 2.6, 7);
+  // Irregular star-profile frond tier (displaced cone, drooping rim)
+  const tierGeo = new THREE.ConeGeometry(2.3, 2.6, 9, 3);
   const nPos = tierGeo.attributes.position;
   for (let i = 0; i < nPos.count; i++) {
     const x = nPos.getX(i);
     const y = nPos.getY(i);
     const z = nPos.getZ(i);
-    const wobble = 1 + Math.sin(x * 3.1 + z * 2.7) * 0.14;
-    nPos.setXYZ(i, x * wobble, y, z * wobble);
+    const ang = Math.atan2(z, x);
+    const r = Math.hypot(x, z);
+    const star = 1 + Math.sin(ang * 5 + y * 1.7) * 0.16 + Math.sin(ang * 9 - y) * 0.07;
+    const droop = r > 1.2 ? (r - 1.2) * 0.22 : 0;
+    nPos.setXYZ(i, x * star, y - droop, z * star);
   }
   tierGeo.computeVertexNormals();
 
@@ -249,9 +268,59 @@ export function createCoastalProps(
   if (tierInst.instanceColor) tierInst.instanceColor.needsUpdate = true;
   group.add(trunkInst, tierInst);
 
+  // Cypress (tall teardrop) + palm (frond star) silhouettes near ocean edge
+  const cypressGeo = fbmDisplace(new THREE.ConeGeometry(0.85, 5.2, 8, 3), 0.12, 1.8);
+  cypressGeo.translate(0, 2.6, 0);
+  const palmGeo = new THREE.ConeGeometry(2.0, 0.9, 9, 1);
+  {
+    const pp = palmGeo.attributes.position;
+    for (let i = 0; i < pp.count; i++) {
+      const x = pp.getX(i); const z = pp.getZ(i);
+      const ang = Math.atan2(z, x); const r = Math.hypot(x, z);
+      const star = 1 + Math.sin(ang * 6) * 0.22;
+      pp.setXYZ(i, x * star, pp.getY(i) - r * r * 0.16, z * star); // frond droop
+    }
+    palmGeo.computeVertexNormals();
+  }
+  const accentSpots: { pos: THREE.Vector3; palm: boolean; scale: number; rotY: number }[] = [];
+  for (let i = 0; i < track.samples.length; i += 14) {
+    const sp = track.samples[i];
+    if (sp.isTunnel || rand() < 0.35) continue;
+    const off = halfW + 6.5 + rand() * 5;
+    accentSpots.push({
+      pos: sp.pos.clone().addScaledVector(sp.right, off)
+        .addScaledVector(upVec, groundHeight(sp, off) - 0.4),
+      palm: rand() > 0.5, scale: 0.8 + rand() * 0.5, rotY: rand() * Math.PI * 2,
+    });
+  }
+  const cypressSpots = accentSpots.filter((a) => !a.palm);
+  const palmSpots = accentSpots.filter((a) => a.palm);
+  const cypressInst = new THREE.InstancedMesh(cypressGeo, needleMat, Math.max(1, cypressSpots.length));
+  const palmTrunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, Math.max(1, palmSpots.length));
+  const palmInst = new THREE.InstancedMesh(palmGeo, needleMat, Math.max(1, palmSpots.length));
+  cypressInst.castShadow = true; palmInst.castShadow = true;
+  cypressSpots.forEach((a, i) => {
+    dummy.position.copy(a.pos); dummy.rotation.set(0.04, a.rotY, 0.03);
+    dummy.scale.setScalar(a.scale); dummy.updateMatrix();
+    cypressInst.setMatrixAt(i, dummy.matrix);
+    colTmp.setHSL(0.36, 0.38, 0.18); cypressInst.setColorAt(i, colTmp);
+  });
+  palmSpots.forEach((a, i) => {
+    dummy.position.copy(a.pos); dummy.rotation.set(0.1, a.rotY, 0.06);
+    dummy.scale.set(a.scale * 0.7, a.scale * 0.85, a.scale * 0.7); dummy.updateMatrix();
+    palmTrunkInst.setMatrixAt(i, dummy.matrix);
+    dummy.position.y += 5.4 * a.scale; dummy.scale.setScalar(a.scale); dummy.updateMatrix();
+    palmInst.setMatrixAt(i, dummy.matrix);
+    colTmp.setHSL(0.33, 0.42, 0.26); palmInst.setColorAt(i, colTmp);
+  });
+  cypressInst.instanceMatrix.needsUpdate = true;
+  palmTrunkInst.instanceMatrix.needsUpdate = true;
+  palmInst.instanceMatrix.needsUpdate = true;
+  group.add(cypressInst, palmTrunkInst, palmInst);
+
   // 2. Coastal Bushes & Grass Tufts (InstancedMesh)
   const bushCount = 260;
-  const bushGeo = new THREE.DodecahedronGeometry(1.0, 0);
+  const bushGeo = fbmDisplace(new THREE.IcosahedronGeometry(1.0, 1), 0.22, 1.4);
   const bushInst = new THREE.InstancedMesh(bushGeo, needleMat, bushCount);
   bushInst.receiveShadow = true;
   for (let i = 0; i < bushCount; i++) {
@@ -278,7 +347,7 @@ export function createCoastalProps(
 
   // 3. Roadside Sandstone Boulders / Rocks (InstancedMesh)
   const rockCount = 130;
-  const rockGeo = new THREE.DodecahedronGeometry(1.2, 1);
+  const rockGeo = fbmDisplace(new THREE.IcosahedronGeometry(1.2, 1), 0.3, 1.1);
   const rockMat = new THREE.MeshStandardMaterial({
     color: 0xa68367,
     map: textures.cliffAlbedo,

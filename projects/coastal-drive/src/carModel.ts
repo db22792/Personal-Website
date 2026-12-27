@@ -35,6 +35,44 @@ export interface SportsCarRig {
   setCockpitView(enabled: boolean): void;
 }
 
+
+// Optional Draco .glb swap structure: NOT loaded by default (100% procedural,
+// offline). If a model URL is ever provided, meshes named paint*/glass*/
+// chrome* get the #2 clearcoat / #3 reflection materials mapped onto them.
+//   const loader = new GLTFLoader();
+//   loader.setDRACOLoader(new DRACOLoader().setDecoderPath('/draco/'));
+//   loader.load(url, (gltf) => gltf.scene.traverse((o) => { ...map by name... }));
+export const GLB_MATERIAL_SLOTS = { paint: 'paint', glass: 'glass', chrome: 'chrome' } as const;
+
+/** Box with chamfered/tapered profile (no more raw BoxGeometry trim). */
+function chamferedBox(w: number, h: number, d: number, taperTop = 0.72, taperFront = 0.8): THREE.BufferGeometry {
+  const geo = new THREE.BoxGeometry(w, h, d, 1, 1, 1);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i); const z = pos.getZ(i);
+    if (y > 0) pos.setX(i, pos.getX(i) * taperTop);
+    if (z > 0) pos.setY(i, y * taperFront);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Airfoil-profile GT wing blade extruded across the car width. */
+function airfoilWingGeo(span: number, chord: number): THREE.BufferGeometry {
+  const shape = new THREE.Shape();
+  shape.moveTo(-chord / 2, 0);
+  shape.quadraticCurveTo(-chord * 0.1, chord * 0.16, chord * 0.32, chord * 0.07);
+  shape.quadraticCurveTo(chord / 2, chord * 0.02, chord / 2, -chord * 0.03);
+  shape.quadraticCurveTo(0, -chord * 0.09, -chord / 2, 0);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: span, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015,
+    bevelSegments: 2, curveSegments: 10,
+  });
+  geo.translate(0, 0, -span / 2);
+  geo.rotateY(Math.PI / 2); // span -> X, chord -> Z
+  return geo;
+}
+
 function createSculptedBodyGeometry(): THREE.BufferGeometry {
   // Smooth aerodynamic side-profile silhouette (X = length along car, Y = height)
   // Car faces +Z in local space; we extrude along X (width) after drawing in Z-Y plane.
@@ -129,23 +167,38 @@ function createWheelMesh(isFront: boolean): THREE.Group {
   hub.rotation.z = Math.PI / 2;
   wheelGroup.add(hub);
 
-  const spokeGeo = new THREE.BoxGeometry(0.03, 0.21, 0.028);
+  // Concave multi-spoke: spokes dish inward toward the hub
+  const spokeGeo = chamferedBox(0.035, 0.22, 0.045, 0.55, 0.9);
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2;
-    const s1 = new THREE.Mesh(spokeGeo, rimMat);
-    s1.position.set(0.085, Math.sin(a) * 0.11, Math.cos(a) * 0.11);
-    s1.rotation.x = a + 0.12;
-    const s2 = new THREE.Mesh(spokeGeo, rimMat);
-    s2.position.set(-0.085, Math.sin(a) * 0.11, Math.cos(a) * 0.11);
-    s2.rotation.x = a + 0.12;
-    wheelGroup.add(s1, s2);
+    for (const side of [-1, 1]) {
+      const sp = new THREE.Mesh(spokeGeo, rimMat);
+      sp.position.set(side * 0.075, Math.sin(a) * 0.115, Math.cos(a) * 0.115);
+      sp.rotation.x = a + 0.14;
+      sp.rotation.z = side * 0.18; // concave dish
+      wheelGroup.add(sp);
+    }
+    // Lug-nut cluster around hub
+    const lug = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.3, 6), rimMat);
+    lug.rotation.z = Math.PI / 2;
+    lug.position.set(0, Math.sin(a) * 0.04, Math.cos(a) * 0.04);
+    wheelGroup.add(lug);
   }
 
   // Visible painted brake caliper & ventilated rotor disc
-  const rotorMat = new THREE.MeshStandardMaterial({ color: 0x8b929c, roughness: 0.4, metalness: 0.8 });
+  const rotorMat = new THREE.MeshStandardMaterial({ color: 0xc7ccd4, roughness: 0.32, metalness: 0.85, emissive: 0x1c1f24, emissiveIntensity: 0.4 });
   const rotor = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 16), rotorMat);
   rotor.rotation.z = Math.PI / 2;
   wheelGroup.add(rotor);
+  // Cross-drilled rotor holes (dark dots ring, cheap geometry)
+  const holeMat = new THREE.MeshBasicMaterial({ color: 0x22262c });
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.05, 6), holeMat);
+    hole.rotation.z = Math.PI / 2;
+    hole.position.set(0, Math.sin(a) * 0.135, Math.cos(a) * 0.135);
+    wheelGroup.add(hole);
+  }
 
   const caliperMat = new THREE.MeshStandardMaterial({
     color: 0xe6a817, // Gold performance caliper
@@ -317,13 +370,13 @@ export function createSportsCar(textures: ProceduralTextureSet): SportsCarRig {
 
   // Painted A/C pillars + roof rails framing the glasshouse
   for (const side of [-1, 1]) {
-    const aPillar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.62, 0.09), paintMat);
+    const aPillar = new THREE.Mesh(chamferedBox(0.075, 0.66, 0.1, 0.6, 0.75), paintMat);
     aPillar.position.set(side * 0.66, 1.04, 0.52);
     aPillar.rotation.x = 0.72;
-    const cPillar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.58, 0.14), paintMat);
+    const cPillar = new THREE.Mesh(chamferedBox(0.085, 0.62, 0.16, 0.55, 0.8), paintMat);
     cPillar.position.set(side * 0.68, 1.02, -1.28);
     cPillar.rotation.x = -0.62;
-    const roofRail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.06, 1.35), paintMat);
+    const roofRail = new THREE.Mesh(chamferedBox(0.075, 0.065, 1.4, 0.7, 0.7), paintMat);
     roofRail.position.set(side * 0.58, 1.28, -0.38);
     bodyGroup.add(aPillar, cPillar, roofRail);
     cockpitOccluders.push(aPillar, cPillar, roofRail);
@@ -343,9 +396,15 @@ export function createSportsCar(textures: ProceduralTextureSet): SportsCarRig {
   }
 
   // 3. Recessed Front Air Intakes, Splitter, Side Skirts & Rear Diffuser
-  const frontSplitter = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.07, 0.42), carbonMat);
+  const frontSplitter = new THREE.Mesh(chamferedBox(1.96, 0.07, 0.46, 0.92, 0.45), carbonMat);
   frontSplitter.position.set(0, 0.27, 2.15);
   bodyGroup.add(frontSplitter);
+  for (const side of [-1, 1]) {
+    const canard = new THREE.Mesh(chamferedBox(0.34, 0.025, 0.16, 0.5, 0.6), carbonMat);
+    canard.position.set(side * 0.94, 0.44, 2.18);
+    canard.rotation.set(0.18, side * -0.35, side * 0.12);
+    bodyGroup.add(canard);
+  }
 
   const frontGrille = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.22, 0.08), carbonMat);
   frontGrille.position.set(0, 0.41, 2.27);
@@ -368,16 +427,16 @@ export function createSportsCar(textures: ProceduralTextureSet): SportsCarRig {
   }
 
   // 4. Sculpted Rear GT Wing with Twin Swan-Neck Uprights & Endplates
-  const wingBlade = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.06, 0.34), carbonMat);
+  const wingBlade = new THREE.Mesh(airfoilWingGeo(1.88, 0.36), carbonMat);
   wingBlade.position.set(0, 1.24, -2.06);
   wingBlade.rotation.x = 0.11;
   wingBlade.castShadow = true;
-  const uprightGeo = new THREE.BoxGeometry(0.06, 0.42, 0.2);
+  const uprightGeo = chamferedBox(0.055, 0.46, 0.22, 0.55, 0.6); // swan-neck taper
   const upL = new THREE.Mesh(uprightGeo, carbonMat);
-  upL.position.set(-0.56, 1.02, -2.0);
+  upL.position.set(-0.56, 1.02, -2.0); upL.rotation.x = -0.28;
   const upR = new THREE.Mesh(uprightGeo, carbonMat);
-  upR.position.set(0.56, 1.02, -2.0);
-  const endplateGeo = new THREE.BoxGeometry(0.04, 0.22, 0.42);
+  upR.position.set(0.56, 1.02, -2.0); upR.rotation.x = -0.28;
+  const endplateGeo = chamferedBox(0.04, 0.24, 0.46, 0.65, 0.7);
   const epL = new THREE.Mesh(endplateGeo, carbonMat);
   epL.position.set(-0.95, 1.24, -2.06);
   const epR = new THREE.Mesh(endplateGeo, carbonMat);
@@ -385,12 +444,19 @@ export function createSportsCar(textures: ProceduralTextureSet): SportsCarRig {
   bodyGroup.add(wingBlade, upL, upR, epL, epR);
 
   // 5. Aerodynamic Side Mirrors
-  const mirrorGeo = new THREE.BoxGeometry(0.24, 0.11, 0.18);
+  const mirrorGeo = chamferedBox(0.26, 0.12, 0.19, 0.62, 0.72);
   const mirrorL = new THREE.Mesh(mirrorGeo, carbonMat);
-  mirrorL.position.set(-1.02, 0.92, 0.56);
+  mirrorL.position.set(-1.04, 0.94, 0.56);
   const mirrorR = new THREE.Mesh(mirrorGeo, carbonMat);
-  mirrorR.position.set(1.02, 0.92, 0.56);
+  mirrorR.position.set(1.04, 0.94, 0.56);
   bodyGroup.add(mirrorL, mirrorR);
+  for (const side of [-1, 1]) {
+    const stalk = new THREE.Mesh(chamferedBox(0.16, 0.035, 0.05, 0.6, 0.8), carbonMat);
+    stalk.position.set(side * 0.9, 0.9, 0.56);
+    stalk.rotation.z = side * 0.25;
+    bodyGroup.add(stalk);
+    cockpitOccluders.push(stalk);
+  }
   cockpitOccluders.push(mirrorL, mirrorR);
 
   // 6. Twin Titanium Exhaust Tips (LatheGeometry)

@@ -204,3 +204,25 @@ not just post-processing.
   look softer (lower render scale, no shadow maps) by design.
 - Verification: tsc 0 errors, build client+server clean, headless suite
   14/14 PASS, 0 console errors, autoTier 4 engaged in test.
+
+## Detailed spec round (27 Dec 2026, perf-budget gated)
+- PostFX: proper Narkowicz ACES filmic replaces hard clamp + S-curve
+  (monotonic; yellow paint/sodium/brake never flip green/cyan, sun/chrome
+  highlights preserved). Motion blur taps tier-gated: 1-3 Low/Auto-low,
+  6 jittered High, 8 jittered Ultra only.
+- Ocean: second counter-scrolling foam octave (rotated, incommensurate
+  scale) — no visible foam tiling.
+- Car: airfoil ExtrudeGeometry GT wing + swan-neck uprights + chamfered
+  endplates; tapered mirror housings + stalks; chamfered splitter +
+  canards; chamfered flush A/C pillars + roof rails; concave multi-spoke
+  rims + lug-nut cluster + brighter cross-drilled rotor. Optional Draco
+  .glb swap structure documented in code (material slots by mesh name);
+  default remains 100% procedural/offline, no runtime model fetch.
+- Props: star-profile displaced frond tiers with droop + height tint;
+  cypress + palm silhouettes near ocean edge; FBM-displaced sandstone
+  boulders + clustered shrubs grounded on terrain. All InstancedMesh
+  (+3 draw calls).
+- Hygiene: silent catch{} in api/db/validation now dev-only console.debug;
+  production static fallback stays silent, no console spam.
+- Verification: tsc 0, build client+server clean, headless 14/14 PASS,
+  0 console errors, timer ratio 1.00, AUTO emergency tier engaged.

@@ -14,6 +14,11 @@ import {
 import type { CoastalTrack } from './track';
 
 const TOKEN_KEY = 'coastal_drive_jwt';
+// Dev-only diagnostics: static Vercel build falls back to localStorage
+// silently in production (no console spam for players).
+const debugLog = (...args: unknown[]) => {
+  if (import.meta.env.DEV) console.debug('[coastal-api]', ...args);
+};
 const LOCAL_RUNS_KEY = 'coastal_drive_local_runs_v1';
 const LOCAL_PRESETS_KEY = 'coastal_drive_local_presets_v1';
 const LOCAL_PLAYER_KEY = 'coastal_drive_local_player_v1';
@@ -45,7 +50,8 @@ export function decompressGhostSamples(base64: string): GhostSample[] {
     const raw = strFromU8(gunzipSync(bytes));
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
-  } catch {
+  } catch (err) {
+    debugLog('ghost decompress failed:', err);
     return [];
   }
 }
@@ -232,7 +238,7 @@ export class CoastalApiClient {
       try {
         localStorage.setItem(TOKEN_KEY, remote.token);
         localStorage.setItem(LOCAL_PLAYER_KEY, JSON.stringify(remote.player));
-      } catch {}
+      } catch (err) { debugLog('local fallback:', err); }
       return remote.player;
     }
     this.currentPlayer = {
@@ -243,7 +249,7 @@ export class CoastalApiClient {
     };
     try {
       localStorage.setItem(LOCAL_PLAYER_KEY, JSON.stringify(this.currentPlayer));
-    } catch {}
+    } catch (err) { debugLog('local fallback:', err); }
     return this.currentPlayer;
   }
 
@@ -258,7 +264,7 @@ export class CoastalApiClient {
       try {
         localStorage.setItem(TOKEN_KEY, remote.token);
         localStorage.setItem(LOCAL_PLAYER_KEY, JSON.stringify(remote.player));
-      } catch {}
+      } catch (err) { debugLog('local fallback:', err); }
       return { ok: true };
     }
     await this.loginGuest(username);
@@ -276,7 +282,7 @@ export class CoastalApiClient {
       try {
         localStorage.setItem(TOKEN_KEY, remote.token);
         localStorage.setItem(LOCAL_PLAYER_KEY, JSON.stringify(remote.player));
-      } catch {}
+      } catch (err) { debugLog('local fallback:', err); }
       return { ok: true };
     }
     await this.loginGuest(username);
@@ -299,7 +305,7 @@ export class CoastalApiClient {
     try {
       const raw = localStorage.getItem(LOCAL_RUNS_KEY);
       if (raw) local = JSON.parse(raw);
-    } catch {}
+    } catch (err) { debugLog('local fallback:', err); }
     let merged = [...SEEDED_RUNS, ...local];
     if (params.circuit) merged = merged.filter((r) => r.circuit === params.circuit);
     if (params.car) merged = merged.filter((r) => r.carSpec === params.car);
@@ -336,7 +342,7 @@ export class CoastalApiClient {
         createdAt: new Date().toISOString(),
       });
       localStorage.setItem(LOCAL_RUNS_KEY, JSON.stringify(list.slice(-30)));
-    } catch {}
+    } catch (err) { debugLog('local fallback:', err); }
   }
 
   public async getGhosts(): Promise<GhostReplayRecord[]> {
@@ -398,7 +404,7 @@ export class CoastalApiClient {
     try {
       const raw = localStorage.getItem(LOCAL_PRESETS_KEY);
       if (raw) local = JSON.parse(raw);
-    } catch {}
+    } catch (err) { debugLog('local fallback:', err); }
     return [...SEEDED_PRESETS, ...local];
   }
 
@@ -420,7 +426,7 @@ export class CoastalApiClient {
       const list: SavedGraphicsPreset[] = raw ? JSON.parse(raw) : [];
       list.push(preset);
       localStorage.setItem(LOCAL_PRESETS_KEY, JSON.stringify(list.slice(-15)));
-    } catch {}
+    } catch (err) { debugLog('local fallback:', err); }
     return preset;
   }
 
@@ -434,6 +440,6 @@ export class CoastalApiClient {
         LOCAL_PRESETS_KEY,
         JSON.stringify(list.filter((p) => p.id !== id))
       );
-    } catch {}
+    } catch (err) { debugLog('local fallback:', err); }
   }
 }

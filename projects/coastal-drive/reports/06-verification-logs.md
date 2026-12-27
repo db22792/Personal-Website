@@ -29,7 +29,9 @@ Relative numbers only — software rendering, not real-GPU FPS.
 
 - Game: https://coastal-drive-public.vercel.app/ — HTTP 200 verified
   each round; deployments `dpl_CN6fm1CtG7yuMCqFvYjFZFiCe7bR` (26 Dec),
-  `dpl_8PNrSerA7mkksyWVy6C2zRn2En4A` (27 Dec PLAY-only round, READY).
+  `dpl_8PNrSerA7mkksyWVy6C2zRn2En4A` (27 Dec PLAY-only round, READY),
+  `dpl_CKt7ij6YVGB7BAGPEVV7byWRskG6` (27 Dec perf round, READY, bundle
+  index-BvFaDo1q.js byte-identical live vs local).
   Manifest, service worker and PWA icons HTTP 200.
 - Portfolio: https://daksh-bisht-portfolio.vercel.app/ — HTTP 200,
   Coastal Drive featured card #02, counts 27 projects / 23 live sites

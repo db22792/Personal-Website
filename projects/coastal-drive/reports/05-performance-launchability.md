@@ -39,24 +39,38 @@ not just post-processing.
 - Verification: tsc 0 errors, build client+server clean, headless suite
   14/14 PASS, 0 console errors, autoTier 4 engaged in test.
 
+## Detailed spec round (27 Dec 2026, perf-budget gated)
+- PostFX: proper Narkowicz ACES filmic replaces hard clamp + S-curve
+  (monotonic; yellow paint/sodium/brake never flip green/cyan, sun/chrome
+  highlights preserved). Motion blur taps tier-gated: 1-3 Low/Auto-low,
+  6 jittered High, 8 jittered Ultra only.
+- Ocean: second counter-scrolling foam octave (rotated, incommensurate
+  scale) — no visible foam tiling.
+- Car: airfoil ExtrudeGeometry GT wing + swan-neck uprights + chamfered
+  endplates; tapered mirror housings + stalks; chamfered splitter +
+  canards; chamfered flush A/C pillars + roof rails; concave multi-spoke
+  rims + lug-nut cluster + brighter cross-drilled rotor. Optional Draco
+  .glb swap structure documented in code (material slots by mesh name);
+  default remains 100% procedural/offline, no runtime model fetch.
+- Props: star-profile displaced frond tiers with droop + height tint;
+  cypress + palm silhouettes near ocean edge; FBM-displaced sandstone
+  boulders + clustered shrubs grounded on terrain. All InstancedMesh
+  (+3 draw calls).
+- Hygiene: silent catch{} in api/db/validation now dev-only console.debug;
+  production static fallback stays silent, no console spam.
+- Verification: tsc 0, build client+server clean, headless 14/14 PASS,
+  0 console errors, timer ratio 1.00, AUTO emergency tier engaged.
 
 ## Cloud playtest evidence used (27 Dec, live site, 1920x959 software rendering)
 - PLAY-only yes, hood cam fixed, glow eyes gone, GFX pause yes (timer
   frozen 2:10.37 over 10 s; FPS pill partly clipped by drawer — fixed).
 - All-11 AUTO 2-3 FPS flat over 2+ min, AUTO never visibly recovered;
   Baseline 0/11 also 3 FPS; manual LOW+baseline 4-5 FPS. Conclusion:
-  upgrades/post were not the main bottleneck — base scene cost at full
-  backing-store size was. This round therefore prioritised fast AUTO
-  step-down to a 0.45 pixel-ratio emergency floor, shadow maps off at
-  emergency (contact blob strengthened), post-chain resolution scaling,
-  and CPU-side throttles (HUD, ambient instances, drawer half-rate).
-- Remaining visuals noted then: floating rocks/bushes (sunk further),
-  AI wheels (contact shadow strengthened), stale upgrade banner after
-  baseline switch (toasts now expire while paused), split labels after
-  menu close (hidden when drawer closed), cyan strip is the intentional
-  sector LED strip + nitro glow, clouds whitened.
-
-## Cheap polish added this round (zero/low frame cost)
-Loading % on PLAY button, OG/Twitter share meta, PLAY press/focus feel,
-prefers-reduced-motion respected (no camera shake), quality choice
-persisted. Nothing heavy added — perf was the launch blocker.
+  base scene cost at full backing-store size was the bottleneck.
+- Deployments: perf round `dpl_CKt7ij6YVGB7BAGPEVV7byWRskG6` READY,
+  bundle index-BvFaDo1q.js verified live byte-identical to local build.
+- GitHub: Personal-Website commit
+  `e22f3b663e97c2902641431d6fb29eaa253cf9fe` added full source +
+  `projects/coastal-drive/reports/` (01-06). Screenshots are PNG binary
+  and cannot go through the UTF-8 snapshot push; they live in the
+  repo-ready mirror `reports/screenshots/` and the game ZIP.
