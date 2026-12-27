@@ -30,8 +30,9 @@ Relative numbers only — software rendering, not real-GPU FPS.
 - Game: https://coastal-drive-public.vercel.app/ — HTTP 200 verified
   each round; deployments `dpl_CN6fm1CtG7yuMCqFvYjFZFiCe7bR` (26 Dec),
   `dpl_8PNrSerA7mkksyWVy6C2zRn2En4A` (27 Dec PLAY-only round, READY),
-  `dpl_CKt7ij6YVGB7BAGPEVV7byWRskG6` (27 Dec perf round, READY, bundle
-  index-BvFaDo1q.js byte-identical live vs local).
+  `dpl_CKt7ij6YVGB7BAGPEVV7byWRskG6` (27 Dec perf round, READY),
+  `dpl_3j4UHiccsXpUyH99TaeDGJKP5Zb5` (27 Dec detailed-spec round, READY,
+  bundle index-3xe9xlB-.js verified live).
   Manifest, service worker and PWA icons HTTP 200.
 - Portfolio: https://daksh-bisht-portfolio.vercel.app/ — HTTP 200,
   Coastal Drive featured card #02, counts 27 projects / 23 live sites
@@ -47,7 +48,9 @@ Relative numbers only — software rendering, not real-GPU FPS.
   accessible by integration" (same as other own repos). Repo-ready
   source + reports mirrored locally so they push when permission allows.
 - Reports folder: `projects/coastal-drive/reports/` in Personal-Website
-  (see commit recorded in the round that added it), mirrored at
+  (commits `e22f3b663e97c2902641431d6fb29eaa253cf9fe` +
+  `69d003983d7b032f488eca25e808423569b9c022`, read-back verified:
+  README + 01-06 present), mirrored at
   `reports/` in the repo-ready coastal-drive source.
 
 ## Still pending Daksh's device check
